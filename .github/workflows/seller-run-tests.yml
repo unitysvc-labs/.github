@@ -1,0 +1,231 @@
+name: Run Service Tests (reusable)
+
+# Reusable scheduled test run shared by every unitysvc-services-* repo.
+# The platform no longer runs any tests on a seller's behalf (the daily
+# connectivity sweep was removed, unitysvc/unitysvc#3183): a seller tests
+# their own services, and this workflow does it every day. It is
+# `usvc_seller services run-tests --category <type>` over every service whose
+# id is recorded in the repo's service.json sidecars, run service by service so
+# each failure is named.
+#
+# Callers invoke it with:
+#   on:
+#     schedule:
+#       - cron: "17 6 * * *"
+#     workflow_dispatch:
+#   jobs:
+#     run-tests:
+#       uses: unitysvc-labs/.github/.github/workflows/seller-run-tests.yml@main
+#       secrets: inherit
+#       permissions:
+#         contents: read
+#         issues: write      # to open / update / close the failure issue
+#       # with:
+#       #   category: connectivity_test   # | code_example | all
+#       #   environment: production       # | staging
+#
+# Notification: one issue in the caller repo ("Service test failures"),
+# opened on the first failing run, updated (and commented on when the set of
+# failing services changes) while failures persist, and closed when everything
+# passes again. Repo watchers are notified by GitHub. The job also fails while
+# any service fails, so the Actions failure email goes to whoever owns the
+# schedule.
+#
+# Cost: a self-test is a regular request of the seller's own account, billed to
+# its wallet. A paid service's test needs a funded wallet, and a closed or
+# empty wallet refuses it (reported here as a failure of that service).
+
+on:
+  workflow_call:
+    inputs:
+      category:
+        description: "Document category to run: connectivity_test, code_example or all."
+        type: string
+        default: connectivity_test
+      environment:
+        description: "Which backend to test against: production or staging."
+        type: string
+        default: production
+      data-dir:
+        description: "Directory (relative to services/) holding the service.json sidecars."
+        type: string
+        default: specs
+      force:
+        description: "Re-run documents whose last result was a success. Leave on for monitoring: without it a passing test is never run again."
+        type: boolean
+        default: true
+      create-issue:
+        description: "Open / update / close the failure issue. Needs `issues: write` in the caller."
+        type: boolean
+        default: true
+      issue-title:
+        type: string
+        default: "Service test failures"
+      timeout-minutes:
+        description: "Job time limit; services run one after another."
+        type: number
+        default: 180
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    defaults:
+      run:
+        working-directory: services
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install unitysvc-sellers
+        run: |
+          python -m pip install --upgrade pip
+          pip install "unitysvc-sellers>=0.2.20"
+
+      - name: Run tests, one service at a time
+        env:
+          UNITYSVC_SELLER_API_KEY: ${{ inputs.environment == 'staging' && secrets.UNITYSVC_SELLER_STAGING_API_KEY || secrets.UNITYSVC_SELLER_PRODUCTION_API_KEY }}
+          UNITYSVC_SELLER_API_URL: ${{ inputs.environment == 'staging' && secrets.UNITYSVC_SELLER_STAGING_API_URL || secrets.UNITYSVC_SELLER_PRODUCTION_API_URL }}
+          CATEGORY: ${{ inputs.category }}
+          DATA_DIR: ${{ inputs.data-dir }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -uo pipefail
+          args=(--include-active)
+          [ "$CATEGORY" != "all" ] && args+=(--category "$CATEGORY")
+          [ "$FORCE" = "true" ] && args+=(--force)
+
+          mkdir -p "$RUNNER_TEMP/logs"
+          : > "$RUNNER_TEMP/failed.tsv"
+          total=0
+          failed=0
+          seen=""
+
+          # Same discovery as `run-tests --local-ids`: every service.json and
+          # <name>.service.json sidecar, skipping hidden directories.
+          while IFS= read -r sidecar; do
+            id="$(jq -r '.service_id // empty' "$sidecar" 2>/dev/null)"
+            [ -z "$id" ] && continue
+            case " $seen " in *" $id "*) continue ;; esac
+            seen="$seen $id"
+            name="$(jq -r '.name // .display_name // empty' "$sidecar")"
+            name="${name:-$id}"
+            total=$((total+1))
+            log="$RUNNER_TEMP/logs/$id.log"
+            echo "::group::$name ($id)"
+            usvc_seller services run-tests --id "$id" "${args[@]}" 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            if [ "$rc" -ne 0 ]; then
+              failed=$((failed+1))
+              echo "::error title=$name::run-tests failed (exit $rc)"
+              printf '%s\t%s\t%s\n' "$name" "$id" "$rc" >> "$RUNNER_TEMP/failed.tsv"
+            fi
+          done < <(find "$DATA_DIR" \( -name '.*' -prune \) -o \( -name service.json -o -name '*.service.json' \) -type f -print | sort)
+
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          echo "Tested $total service(s); $failed failed."
+          if [ "$total" -eq 0 ]; then
+            echo "::warning::No service.json sidecars with a service_id under $DATA_DIR; nothing was tested."
+          fi
+        id: run
+
+      - name: Summarise
+        if: always()
+        env:
+          TOTAL: ${{ steps.run.outputs.total }}
+          FAILED: ${{ steps.run.outputs.failed }}
+          CATEGORY: ${{ inputs.category }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          {
+            echo "## Service tests (${ENVIRONMENT}, ${CATEGORY})"
+            echo ""
+            echo "Tested **${TOTAL:-0}** service(s); **${FAILED:-0}** failed."
+            if [ -s "$RUNNER_TEMP/failed.tsv" ]; then
+              echo ""
+              echo "| Service | Id | Exit |"
+              echo "|---|---|---|"
+              while IFS=$'\t' read -r n i r; do echo "| $n | \`$i\` | $r |"; done < "$RUNNER_TEMP/failed.tsv"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the failure issue
+        if: always() && inputs.create-issue && steps.run.outcome != 'skipped'
+        uses: actions/github-script@v7
+        env:
+          TITLE: ${{ inputs.issue-title }}
+          CATEGORY: ${{ inputs.category }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          WORKDIR: ${{ github.workspace }}/services
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const tmp = process.env.RUNNER_TEMP;
+            const title = process.env.TITLE;
+            const raw = fs.existsSync(`${tmp}/failed.tsv`) ? fs.readFileSync(`${tmp}/failed.tsv`, 'utf8') : '';
+            const failures = raw.split('\n').filter(Boolean).map((l) => {
+              const [name, id, rc] = l.split('\t');
+              let tail = '';
+              try {
+                const log = fs.readFileSync(path.join(tmp, 'logs', `${id}.log`), 'utf8');
+                tail = log.trimEnd().split('\n').slice(-25).join('\n');
+              } catch (e) { /* no log */ }
+              return { name, id, rc, tail };
+            });
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: open } = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', per_page: 100,
+            });
+            const existing = open.find((i) => !i.pull_request && i.title === title);
+
+            if (failures.length === 0) {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  ...context.repo, issue_number: existing.number,
+                  body: `All services pass again in [this run](${runUrl}). Closing.`,
+                });
+                await github.rest.issues.update({
+                  ...context.repo, issue_number: existing.number, state: 'closed', state_reason: 'completed',
+                });
+              }
+              return;
+            }
+
+            const list = failures.map((f) => `- **${f.name}** (\`${f.id}\`)`).join('\n');
+            const detail = failures.map((f) =>
+              `<details><summary>${f.name}</summary>\n\n\`\`\`\n${f.tail.slice(-3000)}\n\`\`\`\n</details>`
+            ).join('\n\n');
+            const body =
+              `The scheduled \`${process.env.CATEGORY}\` tests (${process.env.ENVIRONMENT}) failed for ` +
+              `${failures.length} service(s) in [this run](${runUrl}):\n\n${list}\n\n` +
+              `Fix the upstream, the credentials or the test, then re-run with ` +
+              `\`usvc_seller services run-tests --id <id>\`. This issue closes itself when every service passes.\n\n${detail}`;
+
+            if (!existing) {
+              await github.rest.issues.create({ ...context.repo, title, body });
+              return;
+            }
+            const before = (existing.body || '').match(/\(`[0-9a-f-]{36}`\)/g) || [];
+            const after = failures.map((f) => `(\`${f.id}\`)`);
+            const changed = before.length !== after.length || after.some((x) => !before.includes(x));
+            await github.rest.issues.update({ ...context.repo, issue_number: existing.number, body });
+            if (changed) {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: existing.number,
+                body: `The failing set changed: ${failures.length} service(s) now fail ([run](${runUrl})).`,
+              });
+            }
+
+      - name: Fail while any service fails
+        if: always() && steps.run.outputs.failed != '0' && steps.run.outputs.failed != ''
+        run: |
+          echo "${{ steps.run.outputs.failed }} service(s) failed their tests."
+          exit 1
