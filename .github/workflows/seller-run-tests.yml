@@ -104,6 +104,34 @@ jobs:
           : > "$RUNNER_TEMP/failed.tsv"
           total=0
           failed=0
+          skipped=0
+
+          # A deprecated service is retired on purpose: its tests are expected to
+          # fail, so it is not tested. Deprecation is `status: deprecated` in the
+          # flat layout's param file (`<name>.override.json` wins over `<name>.json`,
+          # under `parameters`) or in the folder layout's listing.json / offering.json.
+          is_deprecated() {
+            local sidecar="$1" dir stem status f
+            dir="$(dirname "$sidecar")"
+            case "$sidecar" in
+              *.service.json)
+                stem="${sidecar%.service.json}"
+                for f in "$stem.override.json" "$stem.json"; do
+                  [ -f "$f" ] || continue
+                  status="$(jq -r '.parameters.status // empty' "$f" 2>/dev/null)"
+                  [ -n "$status" ] && { [ "$status" = "deprecated" ]; return; }
+                done
+                return 1
+                ;;
+              *)
+                for f in "$dir/listing.json" "$dir/offering.json"; do
+                  [ -f "$f" ] || continue
+                  [ "$(jq -r '.status // empty' "$f" 2>/dev/null)" = "deprecated" ] && return 0
+                done
+                return 1
+                ;;
+            esac
+          }
           seen=""
 
           # Same discovery as `run-tests --local-ids`: every service.json and
@@ -115,6 +143,11 @@ jobs:
             seen="$seen $id"
             name="$(jq -r '.name // .display_name // empty' "$sidecar")"
             name="${name:-$id}"
+            if is_deprecated "$sidecar"; then
+              echo "Skipping deprecated service: $name"
+              skipped=$((skipped+1))
+              continue
+            fi
             total=$((total+1))
             log="$RUNNER_TEMP/logs/$id.log"
             echo "::group::$name ($id)"
@@ -128,9 +161,12 @@ jobs:
             fi
           done < <(find "$DATA_DIR" \( -name '.*' -prune \) -o \( -name service.json -o -name '*.service.json' \) -type f -print | sort)
 
-          echo "total=$total" >> "$GITHUB_OUTPUT"
-          echo "failed=$failed" >> "$GITHUB_OUTPUT"
-          echo "Tested $total service(s); $failed failed."
+          {
+            echo "total=$total"
+            echo "failed=$failed"
+            echo "skipped=$skipped"
+          } >> "$GITHUB_OUTPUT"
+          echo "Tested $total service(s); $failed failed; $skipped deprecated skipped."
           if [ "$total" -eq 0 ]; then
             echo "::warning::No service.json sidecars with a service_id under $DATA_DIR; nothing was tested."
           fi
@@ -141,13 +177,14 @@ jobs:
         env:
           TOTAL: ${{ steps.run.outputs.total }}
           FAILED: ${{ steps.run.outputs.failed }}
+          SKIPPED: ${{ steps.run.outputs.skipped }}
           CATEGORY: ${{ inputs.category }}
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           {
             echo "## Service tests (${ENVIRONMENT}, ${CATEGORY})"
             echo ""
-            echo "Tested **${TOTAL:-0}** service(s); **${FAILED:-0}** failed."
+            echo "Tested **${TOTAL:-0}** service(s); **${FAILED:-0}** failed; ${SKIPPED:-0} deprecated skipped."
             if [ -s "$RUNNER_TEMP/failed.tsv" ]; then
               echo ""
               echo "| Service | Id | Exit |"
