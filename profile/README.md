@@ -43,7 +43,8 @@ users see); **Staging** previews changes before they ship.  Private
 | 🟢 | [S3](https://github.com/unitysvc-labs/unitysvc-labs/issues/36) | [`unitysvc-services-s3`](https://github.com/unitysvc-labs/unitysvc-services-s3) | proxy | 2 active | 2 published | 2 enrollable · 2 secret_bound | ✅ | — |
 | 🟡 | [SambaNova](https://github.com/unitysvc-labs/unitysvc-labs/issues/37) | [`unitysvc-services-sambanova`](https://github.com/unitysvc-labs/unitysvc-services-sambanova) | llm | 2 active · 2 rejected revisions | 2 published | 2 secret_bound | ✅ | — |
 | 🟢 | [SMTP](https://github.com/unitysvc-labs/unitysvc-labs/issues/38) | [`unitysvc-services-smtp`](https://github.com/unitysvc-labs/unitysvc-services-smtp) | notification, proxy | 6 active | 5 published | 4 enrollable · 3 secret_bound · 3 unbound | ✅ | — |
-| — | **Total** (22 repos) | — | — | 646 active · 1 pending revision · 2 rejected · 282 rejected revisions | 613 published | 345 enrollable · 370 secret_bound · 94 unbound | — | 1 |
+| ⚪ | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | — | — | — | — | [1](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup/pulls) |
+| — | **Total** (23 repos) | — | — | 646 active · 1 pending revision · 2 rejected · 282 rejected revisions | 613 published | 345 enrollable · 370 secret_bound · 94 unbound | — | 2 |
 
 ### Staging
 
@@ -71,10 +72,11 @@ users see); **Staging** previews changes before they ship.  Private
 | 🟢 | [S3](https://github.com/unitysvc-labs/unitysvc-labs/issues/36) | [`unitysvc-services-s3`](https://github.com/unitysvc-labs/unitysvc-services-s3) | proxy | 2 active | 2 published | 2 enrollable · 2 secret_bound | ✅ | — |
 | 🟡 | [SambaNova](https://github.com/unitysvc-labs/unitysvc-labs/issues/37) | [`unitysvc-services-sambanova`](https://github.com/unitysvc-labs/unitysvc-services-sambanova) | llm | 2 active · 2 rejected revisions | 2 published | 2 secret_bound | ✅ | — |
 | 🟢 | [SMTP](https://github.com/unitysvc-labs/unitysvc-labs/issues/38) | [`unitysvc-services-smtp`](https://github.com/unitysvc-labs/unitysvc-services-smtp) | notification, proxy | 6 active | 5 published | 4 enrollable · 3 secret_bound · 3 unbound | ✅ | — |
-| — | **Total** (22 repos) | — | — | 677 active · 1 pending revision · 284 rejected revisions | 651 published | 345 enrollable · 408 secret_bound · 124 unbound | — | 1 |
+| ⚪ | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | — | — | — | — | [1](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup/pulls) |
+| — | **Total** (23 repos) | — | — | 677 active · 1 pending revision · 284 rejected revisions | 651 published | 345 enrollable · 408 secret_bound · 124 unbound | — | 2 |
 <!-- providers-end -->
 
-_Last synced: 2026-12-19 11:06 UTC_
+_Last synced: 2026-12-19 16:06 UTC_
 
 ### Column legend
 
