@@ -43,8 +43,8 @@ users see); **Staging** previews changes before they ship.  Private
 | 🟢 | [S3](https://github.com/unitysvc-labs/unitysvc-labs/issues/36) | [`unitysvc-services-s3`](https://github.com/unitysvc-labs/unitysvc-services-s3) | proxy | 2 active | 2 published | 2 enrollable · 2 secret_bound | ✅ | — |
 | 🟡 | [SambaNova](https://github.com/unitysvc-labs/unitysvc-labs/issues/37) | [`unitysvc-services-sambanova`](https://github.com/unitysvc-labs/unitysvc-services-sambanova) | llm | 2 active · 2 rejected revisions | 2 published | 2 secret_bound | ✅ | — |
 | 🟢 | [SMTP](https://github.com/unitysvc-labs/unitysvc-labs/issues/38) | [`unitysvc-services-smtp`](https://github.com/unitysvc-labs/unitysvc-services-smtp) | notification, proxy | 6 active | 5 published | 4 enrollable · 3 secret_bound · 3 unbound | ✅ | — |
-| ⚪ | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | — | — | — | — | [1](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup/pulls) |
-| — | **Total** (23 repos) | — | — | 646 active · 1 pending revision · 2 rejected · 282 rejected revisions | 613 published | 345 enrollable · 370 secret_bound · 94 unbound | — | 2 |
+| 🟢 | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | 3 active | 3 published | 1 enrollable · 1 me_bound · 2 unbound | ✅ | — |
+| — | **Total** (23 repos) | — | — | 649 active · 1 pending revision · 2 rejected · 282 rejected revisions | 616 published | 346 enrollable · 1 me_bound · 370 secret_bound · 96 unbound | — | 1 |
 
 ### Staging
 
@@ -72,11 +72,11 @@ users see); **Staging** previews changes before they ship.  Private
 | 🟢 | [S3](https://github.com/unitysvc-labs/unitysvc-labs/issues/36) | [`unitysvc-services-s3`](https://github.com/unitysvc-labs/unitysvc-services-s3) | proxy | 2 active | 2 published | 2 enrollable · 2 secret_bound | ✅ | — |
 | 🟡 | [SambaNova](https://github.com/unitysvc-labs/unitysvc-labs/issues/37) | [`unitysvc-services-sambanova`](https://github.com/unitysvc-labs/unitysvc-services-sambanova) | llm | 2 active · 2 rejected revisions | 2 published | 2 secret_bound | ✅ | — |
 | 🟢 | [SMTP](https://github.com/unitysvc-labs/unitysvc-labs/issues/38) | [`unitysvc-services-smtp`](https://github.com/unitysvc-labs/unitysvc-services-smtp) | notification, proxy | 6 active | 5 published | 4 enrollable · 3 secret_bound · 3 unbound | ✅ | — |
-| ⚪ | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | — | — | — | — | [1](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup/pulls) |
-| — | **Total** (23 repos) | — | — | 677 active · 1 pending revision · 284 rejected revisions | 651 published | 345 enrollable · 408 secret_bound · 124 unbound | — | 2 |
+| 🟡 | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | 2 active · 6 rejected | 8 published | 2 enrollable · 1 external · 4 me_bound · 2 unbound | ✅ | — |
+| — | **Total** (23 repos) | — | — | 679 active · 1 pending revision · 6 rejected · 284 rejected revisions | 659 published | 347 enrollable · 1 external · 4 me_bound · 408 secret_bound · 126 unbound | — | 1 |
 <!-- providers-end -->
 
-_Last synced: 2026-12-22 13:01 UTC_
+_Last synced: 2026-12-22 22:33 UTC_
 
 ### Column legend
 
