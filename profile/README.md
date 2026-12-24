@@ -31,7 +31,7 @@ users see); **Staging** previews changes before they ship.  Private
 | 🟡 | [Fireworks](https://github.com/unitysvc-labs/unitysvc-labs/issues/10) | [`unitysvc-services-fireworks`](https://github.com/unitysvc-labs/unitysvc-services-fireworks) | embedding, llm | 20 active · 2 rejected | 9 published | 9 secret_bound · 22 unbound | ✅ | — |
 | 🟢 | [Groq](https://github.com/unitysvc-labs/unitysvc-labs/issues/7) | [`unitysvc-services-groq`](https://github.com/unitysvc-labs/unitysvc-services-groq) | llm | 5 active | 5 published | 5 secret_bound | ✅ | — |
 | 🟢 | [HTTP](https://github.com/unitysvc-labs/unitysvc-labs/issues/27) | [`unitysvc-services-http`](https://github.com/unitysvc-labs/unitysvc-services-http) | proxy | 4 active | 3 published | 3 enrollable · 3 secret_bound · 1 unbound | ✅ | — |
-| 🟡 | [Hugging Face](https://github.com/unitysvc-labs/unitysvc-labs/issues/28) | [`unitysvc-services-huggingface`](https://github.com/unitysvc-labs/unitysvc-services-huggingface) | llm | 65 active · 7 rejected revisions | 65 published | 65 secret_bound | ✅ | — |
+| 🟡 | [Hugging Face](https://github.com/unitysvc-labs/unitysvc-labs/issues/28) | [`unitysvc-services-huggingface`](https://github.com/unitysvc-labs/unitysvc-services-huggingface) | llm | 67 active · 7 rejected revisions | 67 published | 67 secret_bound | ✅ | — |
 | 🟢 | [Inception](https://github.com/unitysvc-labs/unitysvc-labs/issues/29) | [`unitysvc-services-inception`](https://github.com/unitysvc-labs/unitysvc-services-inception) | llm | 1 active | 1 published | 1 secret_bound | ✅ | — |
 | 🟡 | [Mistral](https://github.com/unitysvc-labs/unitysvc-labs/issues/30) | [`unitysvc-services-mistral`](https://github.com/unitysvc-labs/unitysvc-services-mistral) | embedding, llm | 28 active · 1 pending revision · 12 rejected revisions | 28 published | 28 secret_bound | ✅ | — |
 | 🟢 | [Nebius Cloud](https://github.com/unitysvc-labs/unitysvc-labs/issues/20) | [`unitysvc-services-nebius`](https://github.com/unitysvc-labs/unitysvc-services-nebius) | embedding, llm | 4 active | 4 published | 4 secret_bound | ✅ | — |
@@ -44,7 +44,7 @@ users see); **Staging** previews changes before they ship.  Private
 | 🟡 | [SambaNova](https://github.com/unitysvc-labs/unitysvc-labs/issues/37) | [`unitysvc-services-sambanova`](https://github.com/unitysvc-labs/unitysvc-services-sambanova) | llm | 2 active · 2 rejected revisions | 2 published | 2 secret_bound | ✅ | — |
 | 🟢 | [SMTP](https://github.com/unitysvc-labs/unitysvc-labs/issues/38) | [`unitysvc-services-smtp`](https://github.com/unitysvc-labs/unitysvc-services-smtp) | notification, proxy | 6 active | 5 published | 4 enrollable · 3 secret_bound · 3 unbound | ✅ | — |
 | 🟢 | trash-pickup | [`unitysvc-services-trash-pickup`](https://github.com/unitysvc-labs/unitysvc-services-trash-pickup) | — | 3 active | 3 published | 1 enrollable · 1 me_bound · 2 unbound | ✅ | — |
-| — | **Total** (23 repos) | — | — | 640 active · 1 pending revision · 2 rejected · 282 rejected revisions | 607 published | 346 enrollable · 1 me_bound · 361 secret_bound · 96 unbound | — | 1 |
+| — | **Total** (23 repos) | — | — | 642 active · 1 pending revision · 2 rejected · 282 rejected revisions | 609 published | 346 enrollable · 1 me_bound · 363 secret_bound · 96 unbound | — | 1 |
 
 ### Staging
 
@@ -76,7 +76,7 @@ users see); **Staging** previews changes before they ship.  Private
 | — | **Total** (23 repos) | — | — | 679 active · 1 pending revision · 6 rejected · 284 rejected revisions | 659 published | 347 enrollable · 1 external · 4 me_bound · 408 secret_bound · 126 unbound | — | 1 |
 <!-- providers-end -->
 
-_Last synced: 2026-12-24 03:47 UTC_
+_Last synced: 2026-12-24 12:53 UTC_
 
 ### Column legend
 
