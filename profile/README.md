@@ -76,7 +76,7 @@ users see); **Staging** previews changes before they ship.  Private
 | — | **Total** (23 repos) | — | — | 679 active · 1 pending revision · 6 rejected · 284 rejected revisions | 659 published | 347 enrollable · 1 external · 4 me_bound · 408 secret_bound · 126 unbound | — | 1 |
 <!-- providers-end -->
 
-_Last synced: 2026-12-26 12:00 UTC_
+_Last synced: 2026-12-26 17:16 UTC_
 
 ### Column legend
 
