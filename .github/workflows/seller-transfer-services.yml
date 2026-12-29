@@ -1,0 +1,39 @@
+name: Transfer claimed services (reusable)
+
+# Run on a push that adds rows to CLAIMED.md. The job uses the caller's
+# `service-transfer` environment: give it required reviewers, and put
+# UNITYSVC_ADMIN_API_KEY there and nowhere else. It is a superuser key.
+# Without the key the job fails and prints the commands to run by hand.
+
+on:
+  workflow_call:
+    inputs:
+      before:
+        description: The commit before the push.
+        type: string
+        required: true
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    environment: service-transfer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: unitysvc-labs/.github
+          path: .labs-shared
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Transfer
+        env:
+          BEFORE: ${{ inputs.before }}
+          UNITYSVC_ADMIN_API_KEY: ${{ secrets.UNITYSVC_ADMIN_API_KEY }}
+          UNITYSVC_ADMIN_API_URL: ${{ secrets.UNITYSVC_ADMIN_API_URL }}
+        run: python .labs-shared/scripts/listing_actions.py transfer "$BEFORE"

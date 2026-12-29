@@ -187,6 +187,12 @@ jobs:
           retention-days: 90
           if-no-files-found: ignore
 
+      - name: Checkout shared scripts
+        uses: actions/checkout@v4
+        with:
+          repository: unitysvc-labs/.github
+          path: .labs-shared
+
       - name: Publish services
         env:
           UNITYSVC_SELLER_API_KEY: ${{ secrets.UNITYSVC_SELLER_PRODUCTION_API_KEY }}
@@ -211,8 +217,18 @@ jobs:
               attempt=$((attempt+1)); delay=$((delay*2))
             done
           }
-          echo "Publishing services to make them visible in the catalog..."
-          retry_transient usvc_seller services set-visibility public --local-ids --data-dir services/specs --yes
+          # A listing that declares `unlisted` stays out of the catalog; every
+          # other service is published.
+          split="$RUNNER_TEMP/visibility"
+          python .labs-shared/scripts/listing_actions.py split services/specs "$split"
+          if [ -d "$split/unlisted" ]; then
+            echo "Keeping unlisted services out of the catalog..."
+            retry_transient usvc_seller services set-visibility unlisted --local-ids --data-dir "$split/unlisted" --yes
+          fi
+          if [ -d "$split/public" ]; then
+            echo "Publishing services to make them visible in the catalog..."
+            retry_transient usvc_seller services set-visibility public --local-ids --data-dir "$split/public" --yes
+          fi
 
       - name: Upload summary
         if: always()
