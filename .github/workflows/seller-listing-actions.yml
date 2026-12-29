@@ -1,0 +1,72 @@
+name: Listing actions (reusable)
+
+# Opens a pull request that publishes, hides, or hands over services of a
+# catalog repository. Nothing changes on UnitySVC until the PR is merged.
+# The repository must allow GitHub Actions to create pull requests.
+
+on:
+  workflow_call:
+    inputs:
+      action:
+        description: publish, hide, or transfer-and-remove
+        type: string
+        required: true
+      services:
+        description: Service names, separated by spaces or commas.
+        type: string
+        required: true
+      seller:
+        description: Target seller name or ID (transfer-and-remove only).
+        type: string
+        default: ""
+
+jobs:
+  pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: unitysvc-labs/.github
+          path: .labs-shared
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install unitysvc-sellers
+        run: pip install "unitysvc-sellers>=0.3.28"
+
+      - name: Edit the specs
+        # Inputs reach the shell only through the environment.
+        env:
+          ACTION: ${{ inputs.action }}
+          SERVICES: ${{ inputs.services }}
+          SELLER: ${{ inputs.seller }}
+        run: |
+          set -euo pipefail
+          echo "/.labs-shared/" >> .git/info/exclude
+          python .labs-shared/scripts/listing_actions.py prepare "$ACTION" --body "$RUNNER_TEMP/body.md"
+
+      # A PR opened with the workflow token starts no other workflows, so check here.
+      - name: Validate the result
+        working-directory: services
+        run: usvc_seller specs validate
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          branch="listing/$ACTION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          title="$ACTION: $(grep -c '^- ' "$RUNNER_TEMP/body.md") service(s)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A
+          git commit -q -m "$title"
+          git push -q -u origin "$branch"
+          url="$(gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md")"
+          echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
